@@ -1,5 +1,5 @@
 /* Service Worker — 离线可用，且更新后能自动切换 */
-const VERSION = 'v1.1.0';
+const VERSION = 'v1.1.1';
 const STATIC_CACHE = 'ledger-static-' + VERSION;
 
 const ASSETS = [
