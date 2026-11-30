@@ -596,6 +596,22 @@ input, textarea { user-select: text; -webkit-user-select: text; }
   padding: 10px 6px;
 }
 
+/* 备份超期提醒 */
+.nag {
+  margin: 12px 0 0; padding: 14px 16px;
+  background: var(--card); border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border-left: 3px solid var(--primary);
+}
+.nag-t { font-size: 14px; font-weight: 650; color: var(--text); }
+.nag-d { font-size: 12px; color: var(--text2); line-height: 1.6; margin-top: 5px; }
+.nag-acts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+.nag-btn {
+  padding: 7px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  color: var(--text2); background: var(--card2);
+}
+.nag-btn.primary { color: #fff; background: var(--primary); box-shadow: 0 3px 10px var(--primary-soft); }
+
 /* 图标选择器 */
 .icon-picker { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
 .icon-picker button {
