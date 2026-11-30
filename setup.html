@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
+<title>开通零点击记账 · 操作清单</title>
+<style>
+:root{
+  --bg:#F2F2F7; --card:#FFF; --card2:#FAFAFC; --text:#1C1C1E; --text2:#6E6E73; --text3:#A1A1A6;
+  --line:rgba(60,60,67,.10); --primary:#FF9F0A; --primary-d:#F08C00; --primary-soft:rgba(255,159,10,.12);
+  --expense:#FF3B30; --income:#34C759; --warn-soft:rgba(255,59,48,.09); --ok-soft:rgba(52,199,89,.12);
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#000; --card:#1C1C1E; --card2:#161618; --text:#FFF; --text2:#98989D; --text3:#6E6E73;
+    --line:rgba(255,255,255,.10); --primary:#FFB340; --primary-d:#FF9F0A; --primary-soft:rgba(255,179,64,.16);
+    --expense:#FF6961; --income:#30D158; --warn-soft:rgba(255,105,97,.14); --ok-soft:rgba(48,209,88,.16);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;
+  font-size:15px; line-height:1.7;
+  padding:calc(var(--safe-t) + 8px) 16px calc(var(--safe-b) + 40px);
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:560px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;padding:8px 0 14px}
+.back{color:var(--primary-d);text-decoration:none;font-size:14px;font-weight:500}
+h1{font-size:22px;font-weight:650;margin:4px 0 6px;letter-spacing:-.2px}
+.lead{font-size:13px;color:var(--text2);margin:0 0 14px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:10px 0 4px}
+.bar>i{display:block;height:100%;width:0;background:var(--primary);border-radius:3px;transition:width .25s}
+.bar-t{font-size:12px;color:var(--text3);margin-bottom:18px}
+.sec{font-size:12px;font-weight:600;color:var(--text3);letter-spacing:.06em;margin:22px 0 8px;text-transform:none}
+.card{background:var(--card);border-radius:14px;padding:15px 15px 14px;margin-bottom:10px;border:.5px solid var(--line)}
+.card h2{font-size:16px;font-weight:600;margin:0 0 8px;display:flex;gap:9px;align-items:flex-start;line-height:1.45}
+.num{flex:none;width:22px;height:22px;border-radius:11px;background:var(--primary-soft);color:var(--primary-d);
+  font-size:12px;font-weight:600;display:grid;place-items:center;margin-top:2px}
+.card p{margin:0 0 8px;font-size:14px;color:var(--text2)}
+.card p:last-child{margin-bottom:0}
+.card b{color:var(--text);font-weight:600}
+.card code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:var(--card2);
+  border:.5px solid var(--line);border-radius:5px;padding:1px 5px;word-break:break-all}
+.chain{font-size:13px;color:var(--text2);background:var(--card2);border-radius:9px;padding:9px 11px;margin:8px 0}
+.note{font-size:12.5px;line-height:1.65;border-radius:9px;padding:9px 11px;margin-top:10px}
+.warn{background:var(--warn-soft);color:var(--text2)}
+.warn b{color:var(--expense)}
+.ok{background:var(--ok-soft);color:var(--text2)}
+.ok b{color:var(--income)}
+.chk{display:flex;gap:10px;align-items:center;margin-top:12px;padding-top:11px;border-top:.5px solid var(--line);
+  font-size:13px;color:var(--text3);cursor:pointer;user-select:none}
+.dot{flex:none;width:21px;height:21px;border-radius:50%;border:1.5px solid var(--text3);display:grid;place-items:center;
+  font-size:12px;color:transparent;transition:all .18s}
+.card.done .dot{background:var(--income);border-color:var(--income);color:#fff}
+.card.done h2{color:var(--text3)}
+.card.done{opacity:.72}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:600;
+  background:var(--primary);color:#fff;margin-top:10px;font-family:inherit}
+.btn:active{opacity:.8}
+.btn.ghost{background:var(--card2);color:var(--text);border:.5px solid var(--line);font-weight:500;font-size:14px;padding:11px}
+.link-prefix{font-size:12px;font-family:ui-monospace,Menlo,monospace;color:var(--text3);word-break:break-all;
+  background:var(--card2);border-radius:8px;padding:8px 10px;margin-top:8px}
+.foot{text-align:center;font-size:12px;color:var(--text3);margin-top:24px;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <a class="back" href="./">‹ 返回账本</a>
+    <a class="back" href="#" id="reset" style="color:var(--text3)">重置勾选</a>
+  </div>
+
+  <h1>开通「零点击」记账</h1>
+  <p class="lead">
+    网页版不能被快捷指令直接唤起，只能靠链接参数把文字送进来。
+    这条路要走通，需要把入口从「主屏网页 App」换成「Safari 书签」。照着勾完就行，大约 10 分钟。
+  </p>
+  <div class="bar"><i id="barFill"></i></div>
+  <div class="bar-t" id="barText">已完成 0 / 7</div>
+
+  <div class="sec">开始之前</div>
+
+  <div class="card" data-step="backup">
+    <h2><span class="num">0</span>先把现有账本导出备份</h2>
+    <p>换入口等于换数据容器。现在主屏 App 里的账，新入口看不到，所以必须先导出来。</p>
+    <p>账本 → 我的 → <b>导出备份</b> → JSON → 存到「文件」或 iCloud。文件名记一下。</p>
+    <div class="note warn"><b>别跳过这一步。</b>后面如果发现数据对不上，这份 JSON 是唯一能捞回来的东西。</div>
+    <div class="chk"><span class="dot">✓</span><span>已导出 JSON 备份</span></div>
+  </div>
+
+  <div class="sec">第 1 步 · 换入口图标</div>
+
+  <div class="card" data-step="icon">
+    <h2><span class="num">1</span>加一个「书签模式」的图标</h2>
+    <p><b>iOS 26 及以上：</b>Safari 打开账本 → 分享 → 添加到主屏幕 → 把「<b>以网页 App 打开</b>」<b>关掉</b> → 添加。</p>
+    <p><b>更早的系统：</b>快捷指令新建一个只含「<b>打开 URL</b>」的快捷指令，地址填账本网址；长按它 → 添加到主屏幕，用这个图标当入口。</p>
+    <p>两个图标可以都留着，但<b>只往一个里记真实数据</b>，否则两本账永远对不上。</p>
+    <div class="chk"><span class="dot">✓</span><span>新图标已加到主屏并能打开</span></div>
+  </div>
+
+  <div class="card" data-step="import">
+    <h2><span class="num">2</span>把备份导进新入口</h2>
+    <p>点新图标打开账本 → 我的 → <b>导入备份</b> → 选第 0 步那个 JSON → 覆盖导入。</p>
+    <p>导完核对三处：明细笔数、本月支出金额、随便点开一笔看看商户。</p>
+    <div class="chk"><span class="dot">✓</span><span>账目已完整搬过来</span></div>
+  </div>
+
+  <div class="sec">第 2 步 · 建快捷指令</div>
+
+  <div class="card" data-step="shortcut">
+    <h2><span class="num">3</span>建 5 个操作的快捷指令</h2>
+    <p>快捷指令 App → 右上 ＋ → 依次添加：</p>
+    <div class="chain">
+      ① 截屏<br>
+      ② 从图像中提取文本（图像 = 截屏）<br>
+      ③ URL 编码（输入 = 提取的文本）<br>
+      ④ 文本（先粘下面的链接，再把「URL 编码后的文本」变量插到末尾）<br>
+      ⑤ 打开 URL（输入 = 上一步的文本）
+    </div>
+    <div class="link-prefix" id="linkPrefix">https://songsong777-li.github.io/ledger/?text=</div>
+    <button class="btn ghost" id="copyBtn" type="button">复制链接前缀</button>
+    <div class="note">
+      末尾要手动补上 <code>&amp;auto=1</code>，意思是「识别完直接入账」。<br>
+      不想要自动入账就去掉它 —— 打开后会停在确认页等你点。
+    </div>
+    <div class="chk"><span class="dot">✓</span><span>快捷指令建好，手动跑了一次能打开账本</span></div>
+  </div>
+
+  <div class="card" data-step="backtap">
+    <h2><span class="num">4</span>绑到「双击背面」或操作按钮</h2>
+    <p>设置 → 辅助功能 → 触控 → 轻点背面 → 轻点两下 → 选刚建的那个快捷指令。</p>
+    <p>15 Pro 及以上机型可以改绑「操作按钮」，比双击背面更不容易误触。</p>
+    <div class="chk"><span class="dot">✓</span><span>双击背面能跑起来</span></div>
+  </div>
+
+  <div class="sec">第 3 步 · 验证与日常</div>
+
+  <div class="card" data-step="verify">
+    <h2><span class="num">5</span>拿一笔 0.01 元试通</h2>
+    <p>真的付一笔小额（或找一张任意支付成功页截屏），双击背面 → 应当自动跳到账本、识别、入账，你什么都不用按。</p>
+    <p>回明细看一眼：金额、商户、分类对不对。错了就去「我的 → 商户智能分类」调一次，下次就记住了。</p>
+    <div class="note warn">
+      如果打开了 Safari 但没入账：多半是快捷指令的「文本」那步没把链接和变量拼在一起，
+      或者 <code>&amp;auto=1</code> 前面的 <code>&amp;</code> 丢了解析仍会跑，只是停在确认页。
+    </div>
+    <div class="chk"><span class="dot">✓</span><span>小额试通，明细里看到了这一笔</span></div>
+  </div>
+
+  <div class="card" data-step="weekly">
+    <h2><span class="num">6</span>定死每周导出（这条最重要）</h2>
+    <p>书签模式的数据存在 Safari 容器里，Safari 会清掉「7 天没打开过」站点的本地存储。</p>
+    <p>做法：找个固定日子（比如每周日晚上），账本 → 我的 → 导出备份 → 存 iCloud。顺手 10 秒。</p>
+    <div class="note ok"><b>常用就没事</b>，但别把「我天天都在用」当成备份策略。手机丢了、Safari 被清一次，只有 JSON 能救回来。</div>
+    <div class="chk"><span class="dot">✓</span><span>已经定好每周提醒</span></div>
+  </div>
+
+  <div class="sec">可选 · 短信也自动记</div>
+
+  <div class="card">
+    <h2><span class="num">+</span>短信进来自动记一笔</h2>
+    <p>快捷指令 → 自动化 → 信息 → 「信息包含」填关键词 → 执行方式选「立即运行」并关掉「运行前询问」 → 接第 3 步的 ③④⑤。</p>
+    <p>建议建 3 个：<b>消费</b>（银行）、<b>支付成功</b>（支付宝）、<b>到账</b>（收入）。</p>
+    <div class="note">
+      微信/支付宝 App 内的通知抓不到 —— iOS 沙盒禁止任何应用读取别人的通知。
+      所以「扫付款码但不发短信」的消费，还是得靠截屏这条路。
+    </div>
+  </div>
+
+  <div class="sec">想反悔怎么办</div>
+  <div class="card">
+    <h2><span class="num">↺</span>退回原来的主屏 App</h2>
+    <p>随时可以退：先用新入口导出一次 JSON，再打开原主屏图标（网页 App 模式那个）导入，就回去了。</p>
+    <p>两份数据永远不会自动同步，所以每换一次方向，都走「导出 → 导入」这一遍。</p>
+  </div>
+
+  <a class="btn" href="./" style="text-decoration:none;text-align:center">返回账本</a>
+
+  <div class="foot">
+    数据全部留在本机浏览器，不上传任何服务器<br>
+    这份清单会在本机记住勾选进度
+  </div>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ledger.setup.done';
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card[data-step]'));
+  var done = {};
+  try { done = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { done = {}; }
+
+  function paint() {
+    var n = 0;
+    cards.forEach(function (c) {
+      var on = !!done[c.dataset.step];
+      c.classList.toggle('done', on);
+      if (on) n++;
+    });
+    document.getElementById('barFill').style.width = (cards.length ? (n / 7 * 100) : 0) + '%';
+    document.getElementById('barText').textContent = '已完成 ' + n + ' / 7';
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {}
+  }
+
+  cards.forEach(function (c) {
+    c.querySelector('.chk').addEventListener('click', function () {
+      var k = c.dataset.step;
+      done[k] = !done[k];
+      save();
+      paint();
+    });
+  });
+
+  document.getElementById('reset').addEventListener('click', function (e) {
+    e.preventDefault();
+    done = {};
+    save();
+    paint();
+  });
+
+  var prefix = location.origin + location.pathname.replace(/[^/]*$/, '') + '?text=';
+  document.getElementById('linkPrefix').textContent = prefix;
+  document.getElementById('copyBtn').addEventListener('click', function () {
+    var btn = this;
+    function ok() { btn.textContent = '已复制，去快捷指令里粘贴'; setTimeout(function () { btn.textContent = '复制链接前缀'; }, 2200); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(prefix).then(ok, function () { window.prompt('长按复制', prefix); });
+    } else {
+      window.prompt('长按复制', prefix);
+    }
+  });
+
+  paint();
+})();
+</script>
+</body>
+</html>

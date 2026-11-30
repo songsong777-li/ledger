@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="记账">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
+<title>记账</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ============ 页 1：明细 ============ -->
+  <section class="page active" id="page-home">
+    <div class="nav">
+      <h1 id="homeTitle">明细</h1>
+      <div style="display:flex;gap:8px">
+        <button class="nav-act" id="btnSearch" aria-label="搜索">🔍</button>
+        <button class="nav-act" id="btnCalendar" aria-label="切换月份">📅</button>
+      </div>
+    </div>
+    <div class="page-inner">
+      <div class="summary" id="summaryCard">
+        <div class="s-label" id="sumLabel">本月支出</div>
+        <div class="s-main" id="sumMain"><small>¥</small>0.00</div>
+        <div class="s-row">
+          <div class="s-cell">收入<b id="sumIncome" class="num">¥0.00</b></div>
+          <div class="s-cell">结余<b id="sumBalance" class="num">¥0.00</b></div>
+          <div class="s-cell">预算剩余<b id="sumBudget" class="num">—</b></div>
+        </div>
+      </div>
+
+      <div id="dailyCard"></div>
+
+      <div id="backupNag"></div>
+
+      <div id="homeList"></div>
+    </div>
+  </section>
+
+  <!-- ============ 页 2：统计 ============ -->
+  <section class="page" id="page-stats">
+    <div class="nav">
+      <h1>统计</h1>
+      <button class="nav-act" id="btnStatsMonth" aria-label="切换月份">📅</button>
+    </div>
+    <div class="stat-switch" id="statSwitch">
+      <button class="chip on" data-range="month">本月</button>
+      <button class="chip" data-range="lastMonth">上月</button>
+      <button class="chip" data-range="year">今年</button>
+      <button class="chip" data-range="3m">近三月</button>
+    </div>
+    <div class="page-inner" id="statsBody"></div>
+  </section>
+
+  <!-- ============ 页 3：预算 ============ -->
+  <section class="page" id="page-budget">
+    <div class="nav"><h1>预算</h1>
+      <button class="nav-act" id="btnBudgetEdit" aria-label="设置预算">✏️</button>
+    </div>
+    <div class="page-inner" id="budgetBody"></div>
+  </section>
+
+  <!-- ============ 页 4：我的 ============ -->
+  <section class="page" id="page-mine">
+    <div class="nav"><h1>我的</h1></div>
+    <div class="page-inner" id="mineBody"></div>
+  </section>
+
+  <!-- ============ TabBar ============ -->
+  <nav class="tabbar">
+    <button class="tab active" data-page="home">
+      <span class="t-ico">📒</span><span>明细</span>
+    </button>
+    <button class="tab" data-page="stats">
+      <span class="t-ico">📊</span><span>统计</span>
+    </button>
+    <button class="tab tab-add" id="btnAdd" aria-label="记一笔">
+      <span class="fab">＋</span>
+    </button>
+    <button class="tab" data-page="budget">
+      <span class="t-ico">🎯</span><span>预算</span>
+    </button>
+    <button class="tab" data-page="mine">
+      <span class="t-ico">⚙️</span><span>我的</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ============ 弹层容器 ============ -->
+<div class="sheet-mask" id="mask"></div>
+
+<!-- 记一笔 -->
+<div class="sheet" id="sheetEditor">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <button class="sh-btn" id="edCancel" style="color:var(--text2)">取消</button>
+    <div class="sh-title" id="edTitle">记一笔</div>
+    <button class="sh-btn" id="edDelete" style="display:none;color:var(--expense)">删除</button>
+  </div>
+  <div class="sheet-body" style="display:flex;flex-direction:column;overflow:hidden">
+    <div class="editor-top">
+      <div class="seg" id="edType">
+        <button data-type="expense" class="on">支出</button>
+        <button data-type="income">收入</button>
+        <button data-type="transfer">转账</button>
+      </div>
+    </div>
+    <div class="amt-display zero" id="edAmount"><span class="cur">¥</span><span id="edAmountText">0.00</span></div>
+    <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch">
+      <div class="cat-grid" id="edCats"></div>
+      <div style="padding:0 16px 10px">
+        <div class="card" style="box-shadow:none;background:var(--card)">
+          <div class="form-row">
+            <span class="f-label">商户</span>
+            <input id="edMerchant" placeholder="选填，如 星巴克" autocomplete="off">
+          </div>
+          <div class="form-row">
+            <span class="f-label">账户</span>
+            <select id="edAccount" class="f-val" style="text-align:right"></select>
+            <span class="f-chev">›</span>
+          </div>
+          <div class="form-row">
+            <span class="f-label">时间</span>
+            <input id="edTime" type="datetime-local" class="f-val">
+          </div>
+          <div class="form-row">
+            <span class="f-label">备注</span>
+            <input id="edNote" placeholder="选填" autocomplete="off">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="keypad" id="edKeypad"></div>
+  </div>
+</div>
+
+<!-- 粘贴识别 -->
+<div class="sheet" id="sheetParse">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <button class="sh-btn" id="psCancel" style="color:var(--text2)">取消</button>
+    <div class="sh-title">粘贴识别</div>
+    <button class="sh-btn" id="psPaste">粘贴</button>
+  </div>
+  <div class="sheet-body">
+    <div class="pad" style="padding-bottom:8px">
+      <textarea id="psInput" rows="5" placeholder="粘贴支付短信、截图识别出的文字，或账单 CSV…"
+        style="width:100%;background:var(--card);border-radius:12px;padding:12px;font-size:14px;line-height:1.6;resize:none"></textarea>
+      <div class="hint">支持短信、截图文字（微信/支付宝/银行 App 的账单详情页都能认）、支付宝/微信导出的账单 CSV。识别后逐条确认入账。</div>
+      <button class="big-btn" id="psParse">开始识别</button>
+    </div>
+    <div id="psResult"></div>
+  </div>
+</div>
+
+<!-- 通用二级弹层 -->
+<div class="sheet" id="sheetSub">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <button class="sh-btn" id="subCancel" style="color:var(--text2)">取消</button>
+    <div class="sh-title" id="subTitle">标题</div>
+    <button class="sh-btn" id="subOk">确定</button>
+  </div>
+  <div class="sheet-body" id="subBody"></div>
+</div>
+
+<!-- 确认框 -->
+<div class="dialog" id="dialog">
+  <div class="dlg-body" id="dlgBody"></div>
+  <div class="dlg-acts" id="dlgActs"></div>
+</div>
+
+<div id="toast"></div>
+
+<script src="./js/db.js"></script>
+<script src="./js/parse.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>
